@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: ecom-order-service
+
+server:
+  port: 8080
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    registry-fetch-interval-seconds: 20
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+      #by default also this is the default URL that this service uses to register itself with eureka server/app
+  instance:
+    lease-renewal-interval-in-seconds: 25
