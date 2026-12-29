@@ -2,6 +2,10 @@ spring:
   application:
     name: ecom-order-service
 
+logging:
+  level:
+    org.springframework.web: "debug"
+
 server:
   port: 8080
 eureka:

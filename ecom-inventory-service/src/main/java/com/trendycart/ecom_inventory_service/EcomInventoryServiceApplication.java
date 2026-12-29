@@ -9,5 +9,54 @@ public class EcomInventoryServiceApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(EcomInventoryServiceApplication.class, args);
 	}
+	/* To run another instance of any service -
+	1. Go to that service's folder via terminal.
+	2. Run this command - mvn spring-boot:run "-Dspring-boot.run.arguments=--server.port=8083"
+	(the JVM arguments given override the ones passed in application.yaml)
+	 */
 
+	/*Resilience - In terms of distributed microservices, it's the ability of a system to recover from
+	failure without taking down the entire system. For example, if inventory service is down due to some
+	reason, then order service should handle its failure gracefully rather than getting collapsed
+	(possibly order service can fall back to a default implementation).
+	On the other hand, fault tolerance is the ability of the system to continue functioning normally even
+	if one of the components has failed. For example, suppose there are 3 instances of inventory service
+	and one of them goes down. So order service should switch to calling only the remaining two.
+
+	 Cascading Failure - For the flow - Client → API Gateway → Order Service → Inventory Service
+	 Suppose Order Service has 200 request threads, receives 50 requests per second,
+	 and has no timeout on its inventory calls.
+
+	1.Inventory's database slows down, so each inventory call now takes 30 seconds.
+	2. Every Order Service thread that calls Inventory sits waiting.
+	3. At 50 requests per second, all 200 threads are busy within 4 seconds.
+	4. Order Service can't serve anything now, including endpoints that never touch Inventory.
+	The gateway's requests to Order Service pile up and time out.
+	Errors we may see- 504 Gateway timeout, 429 - Rate limit exceeded/
+	A cascading failure is when one slow or failed service drags down the services that depend on it.
+	* */
+
+	/*Retry pattern-Suppose order service is trying to call inventory service but due to some temporary issue
+	* like - connection refused, rate limit reached, the call failed. In such cases, its beneficial to use
+	* retry pattern inside order service so that an attempt to call inventory service can be made again.
+	* Sometimes, it's not suggested to call the service immediately after the initial call has failed.
+	* So the calling service can wait for few seconds before retrying. This is called backoff time.
+	* There are 2 ways to implement retry pattern -
+	* 1. Using Spring retry
+	* 2. Using Resilience4j library.
+	* */
+
+	/* How to implement retry pattern using Spring retry -
+	1. Add the necessary dependencies -
+		<dependency>
+			<groupId>org.springframework.retry</groupId>
+			<artifactId>spring-retry</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-aspectj</artifactId>
+		</dependency>
+	2. Add @EnableRetry to main class of order service
+	3. Use Retryable annotation
+	* */
 }

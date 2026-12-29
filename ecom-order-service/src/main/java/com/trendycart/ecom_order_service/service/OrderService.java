@@ -19,10 +19,19 @@ public class OrderService {
 
     private final InventoryClient inventoryClient;
 
-    public OrderService(RestTemplate restTemplate, RestClient restClient,
-                        InventoryClient inventoryClient) {
+    private final InventoryService inventoryService;
+//    public OrderService(RestTemplate restTemplate, RestClient restClient,
+//                        InventoryClient inventoryClient) {
+//        this.restTemplate = restTemplate;
+//        this.restClient = restClient;
+//        this.inventoryClient = inventoryClient;
+//    }
+
+    public OrderService(RestTemplate restTemplate, RestClient restClient, InventoryService
+                        inventoryService, InventoryClient inventoryClient){
         this.restTemplate = restTemplate;
         this.restClient = restClient;
+        this.inventoryService = inventoryService;
         this.inventoryClient = inventoryClient;
     }
 
@@ -72,7 +81,8 @@ public class OrderService {
         //benefit of openfeign - our microservice call reduces to a simple method call as compared to
         //long, verbose RestTemplate and REST Client
 
-        InventoryDto inventoryDto = inventoryClient.getInventory(productId);
+//        System.out.println("Calling inventory service for productId: " + productId);
+        InventoryDto inventoryDto = inventoryService.getInventory(productId);
         int existingQuantity = inventoryDto.getQuantity();
         updateInventory(inventoryDto);
 //        System.out.println(responseEntity.getStatusCode());

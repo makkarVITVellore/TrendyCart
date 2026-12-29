@@ -49,4 +49,21 @@ public class ApiGatewayApplication {
     uri: lb://ecom-order-service
     */
 
+	/*
+	* How to integrate API gateway with order & inventory service and eureka server how to test it -
+	* 1.Create a S.Boot app using start.spring.io and add the following dependency to it -
+	* 		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-starter-gateway-server-webflux</artifactId>
+		</dependency>
+	  2. Make API Gateway a Eureka client so that it can keep fetching the service registry (i.e. details of all
+	  * eureka clients) automatically.
+	  3. Do the static/dynamic routing in API Gateway.
+	  4. If we want to use the default RoundRobinLoadBalancer of API Gateway, we need to use lb:// prefix
+	  * when configuring the uri of the services to be called.
+	  5. Testing - call inventory service like this - http://localhost:9090/inventory/add (9090 is
+	  * API Gateway's port). Now our gateway will check the eureka cache for the ecom-inventory-service
+	  * and distributes traffic across active instances in round-robin fashion.
+	* */
+
 }
