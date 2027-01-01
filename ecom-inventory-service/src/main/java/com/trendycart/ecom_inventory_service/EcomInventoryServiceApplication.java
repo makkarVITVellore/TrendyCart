@@ -57,6 +57,33 @@ public class EcomInventoryServiceApplication {
 			<artifactId>spring-boot-starter-aspectj</artifactId>
 		</dependency>
 	2. Add @EnableRetry to main class of order service
-	3. Use Retryable annotation
+	3. Use Retryable annotation on the method inside which we are calling the inventory service
+
+	How Spring Retry works internally?
+	1. First of all, we created an InventoryService class and inside that we injected InventoryClient. Then we
+	created a method -
+	    public InventoryDto getInventory(Long productId){
+        System.out.println("Calling inventory service for productId: " + productId);
+        return inventoryClient.getInventory(productId);
+    }
+    and now inside OrderService's placeOrder method we called this -
+    InventoryDto inventoryDto = inventoryService.getInventory(productId);
+   2. We will see shortly why we moved our logic of fetching inventory to InventoryService. Next, we annotated
+   main class of ecom-order-service with @EnableRetry. @EnableRetry tells Spring to scan methods annotated
+   with @Retryable. If a method is annotated with @Retryable, then at runtime, Spring Boot will provide a
+   proxy bean for the class containing the @Retryable method. This proxy bean sits between the calling bean
+   (here OrderService) and the actual bean (InventoryService). The purpose of this bean is to perform
+   additional operations around this method like -
+   a. Check whether the method throws an exception  (in case of @Retryable)
+   b. Retry the method if it fails (in case of @Retryable)
+   c. Check whether the user has permission to execute it (in case @PreAuthorize)
+
+   3. Now one may think that the above logics can be written in getInventory method of InventoryService
+   itself. But it's not advised to mix business logic with cross-cutting concerns (cross-cutting concerns
+   are basically non-functional requirements or in other words issues that affect multiple functionalities
+   e.g. - implementing retrying/rate limiting for orders, payments, etc).
+   4. Now when OrderService's placeOrder calls InventoryService's getInventory. This call is intercepted by
+   the InventoryService Proxy.
+   5. This proxy internally calls RetryOperationsInterceptor's invoke method.
 	* */
 }

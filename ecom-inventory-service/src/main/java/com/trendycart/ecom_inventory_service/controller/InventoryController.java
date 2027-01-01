@@ -16,8 +16,8 @@ public class InventoryController {
 
     @GetMapping("/stock/{productId}")
     public Inventory checkInventory(@PathVariable Long productId) throws Exception {
-                throw new Exception("Inventory service is down!");
-//            return inventoryService.checkStock(productId);
+//                throw new Exception("Inventory service is down!");
+            return inventoryService.checkStock(productId);
     }
 
     @PostMapping("/add")
